@@ -2,7 +2,7 @@
 
 A web dashboard for managing and interacting with Agora's Conversational AI Agents. This application provides a user-friendly interface for creating, updating, and monitoring AI agents that can engage in real-time conversations with support for both traditional LLM and Multimodal Large Language Model (MLLM) configurations.
 
-Targets **Agora Conversational AI Engine v2.15** features (ARES multi-language STT, plus v2.14 managed Fish Audio / Cartesia TTS, ConvoAI token service, interrupted-turn playback metrics, v2.13 Smallest AI ASR/TTS, OpenAI GPT-Live, MLLM custom tools, generated filler-word context, and earlier presets through v2.11). See the [platform release notes](https://docs.agora.io/en/ai/release-notes). The UI header shows this target as **ConvoAI v2.15**.
+Targets **Agora Conversational AI Engine v2.14** features (managed Fish Audio / Cartesia TTS, ConvoAI token service, interrupted-turn playback metrics, plus v2.13 Smallest AI ASR/TTS, OpenAI GPT-Live, MLLM custom tools, generated filler-word context, and earlier presets through v2.11). See the [platform release notes](https://docs.agora.io/en/ai/release-notes). The UI header badge shows this target as **ConvoAI v2.14** (Engine release notes only; not Agents SDK package versions).
 
 ## Project Structure
 
@@ -157,4 +157,4 @@ For issues and questions:
 
 ---
 
-**Agora Conversational AI Engine v2.15** — a comprehensive web dashboard for managing and interacting with Agora's Conversational AI Agents. Features include dual LLM/MLLM modes, custom tools for LLM and MLLM, generated filler words with conversation context, Smallest AI ASR and TTS, GPT-Live MLLM, Azure OpenAI Realtime, ARES multi-language STT, managed Cartesia / Fish Audio TTS, ConvoAI token service, AI avatars (including Anam Cara 4), manual SoS/EoS turn control, managed credential presets, SIP/phone management, live subtitles, device management, and local RTC+RTM(+ConvoAI) token generation.
+**Agora Conversational AI Engine v2.14** — a comprehensive web dashboard for managing and interacting with Agora's Conversational AI Agents. Features include dual LLM/MLLM modes, custom tools for LLM and MLLM, generated filler words with conversation context, Smallest AI ASR and TTS, GPT-Live MLLM, Azure OpenAI Realtime, ARES multi-language STT, managed Cartesia / Fish Audio TTS, ConvoAI token service, AI avatars (including Anam Cara 4), manual SoS/EoS turn control, managed credential presets, SIP/phone management, live subtitles, device management, and local RTC+RTM(+ConvoAI) token generation.

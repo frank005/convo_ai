@@ -473,7 +473,7 @@ Built-in speech recognition.
 
 Supports the real-time transcription locale catalog (including `es-MX` and many other BCP-47 tags). No third-party ASR key required.
 
-**Multi-language (v2.15):** `asr.language` may be one BCP-47 tag or a comma-separated list such as `en-US,hi-IN,es-MX`. Semantic end-of-speech is only valid for a single language of `en-US`, `en-IN`, `zh-CN`, `zh-HK`, or `zh-TW`; otherwise use VAD (Agents SDK v2.15.0+ rejects invalid combinations).
+**Multi-language:** `asr.language` may be one BCP-47 tag or a comma-separated list such as `en-US,hi-IN,es-MX`. Semantic end-of-speech is only valid for a single language of `en-US`, `en-IN`, `zh-CN`, `zh-HK`, or `zh-TW`; otherwise use VAD.
 
 **Keywords (v2.11):** Optional `asr.keywords` array (max 128) to improve recognition of brand names, product names, personal names, and jargon. Only valid when `asr.vendor` is `ares` or unset. This is separate from keyword interruption.
 
