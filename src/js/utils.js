@@ -802,8 +802,14 @@ window.Utils = class Utils {
                     if (!smallestaiAsrKey) {
                         throw new Error('Smallest AI ASR API Key is required');
                     }
+                } else if (asrVendor === 'ares' && !data.enableMllm && !this.readAsrLanguageValue()) {
+                    throw new Error('Select at least one ARES language');
                 }
             }
+        }
+
+        if (this.playgroundSendsAresAsr(data) && !data.useDeprecatedFeatures && data.turnV24Enabled && data.turnV24EndOfSpeechMode === 'semantic' && !this.aresAllowsSemanticEndOfSpeech(this.readAsrLanguageValue())) {
+            throw new Error('ARES semantic end-of-speech requires language to be exactly one of en-US, en-IN, zh-CN, zh-HK, or zh-TW. Multiple languages, or any other language, use VAD instead. Set End of Speech to VAD, or select a single supported language.');
         }
 
         // Validate turn detection configuration
@@ -1190,6 +1196,39 @@ window.Utils = class Utils {
         }
     }
 
+    static ARES_SEMANTIC_EOS_LANGUAGES = new Set(['en-US', 'en-IN', 'zh-CN', 'zh-HK', 'zh-TW']);
+
+    static readAsrLanguageValue() {
+        const vendor = document.getElementById('asrVendor');
+        if (vendor && vendor.value === 'ares') {
+            const aresLanguages = document.getElementById('aresLanguages');
+            const value = aresLanguages ? String(aresLanguages.value || '').trim() : '';
+            return value || 'en-US';
+        }
+        const select = document.getElementById('asrLanguage');
+        return select ? String(select.value || '').trim() : '';
+    }
+
+    static aresLanguageTags(language) {
+        return String(language || '')
+            .split(',')
+            .map(tag => tag.trim())
+            .filter(Boolean);
+    }
+
+    static aresAllowsSemanticEndOfSpeech(language) {
+        const tags = this.aresLanguageTags(language);
+        return tags.length === 1 && this.ARES_SEMANTIC_EOS_LANGUAGES.has(tags[0]);
+    }
+
+    static playgroundSendsAresAsr(formData) {
+        if (!formData || formData.enableMllm) return false;
+        if (formData.asrVendor && formData.asrVendor !== 'ares') return false;
+        const hasPipeline = formData.pipelineId && String(formData.pipelineId).trim() !== '';
+        if (hasPipeline && !formData.overrideAsr) return false;
+        return true;
+    }
+
     static parseAsrKeywords(raw, max = 128) {
         if (!raw) return [];
         const keywords = raw
@@ -1204,7 +1243,7 @@ window.Utils = class Utils {
 
     static buildAsrConfig(formData) {
         const vendor = formData.asrVendor;
-        const asrLanguage = document.getElementById('asrLanguage').value;
+        const asrLanguage = this.readAsrLanguageValue();
         
         if (vendor === 'custom') {
             const customAsrJson = document.getElementById('customAsrJson');
@@ -1246,6 +1285,9 @@ window.Utils = class Utils {
                 throw new Error(`Invalid JSON in custom ASR configuration: ${e.message}`);
             }
         } else if (vendor === 'ares') {
+            if (!asrLanguage) {
+                throw new Error('Select at least one ARES language');
+            }
             const aresConfig = {
                 vendor: 'ares',
                 language: asrLanguage
@@ -1866,6 +1908,9 @@ window.Utils = class Utils {
                     config.end_of_speech.vad_config = { silence_duration_ms: parseInt(formData.turnV24EoSSilenceMs, 10) };
                 }
             } else {
+                if (this.playgroundSendsAresAsr(formData) && !this.aresAllowsSemanticEndOfSpeech(this.readAsrLanguageValue())) {
+                    throw new Error('ARES semantic end-of-speech requires language to be exactly one of en-US, en-IN, zh-CN, zh-HK, or zh-TW. Multiple languages, or any other language, use VAD instead. Set End of Speech to VAD, or select a single supported language.');
+                }
                 const semanticConfig = {};
                 if (formData.turnV24EoSemanticSilenceMs != null && formData.turnV24EoSemanticSilenceMs !== '') {
                     semanticConfig.silence_duration_ms = parseInt(formData.turnV24EoSemanticSilenceMs, 10);

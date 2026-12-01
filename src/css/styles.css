@@ -1010,6 +1010,28 @@ select:focus, .drawer select:focus {
   margin-right: 0.5rem;
 }
 
+/* ARES multi-language picker: keep scroll paint inside an opaque layer.
+   Nested overflow + drawer transform otherwise lets page content flash through. */
+.ares-language-list {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  background: #1f2937;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  transform: translateZ(0);
+  contain: paint;
+}
+
+.ares-language-list label {
+  background: #1f2937;
+  margin-bottom: 0;
+}
+
+.ares-language-list label:hover {
+  background: #374151;
+}
+
 /* Disabled radio button styling */
 input[type="radio"]:disabled + span {
   opacity: 0.5;

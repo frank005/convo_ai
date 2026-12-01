@@ -19,8 +19,194 @@ class ASRManager {
         // Add event listener for language changes to show/hide phrase list
         const asrLanguage = document.getElementById('asrLanguage');
         if (asrLanguage) {
-            asrLanguage.addEventListener('change', () => this.updatePhraseListVisibility());
+            asrLanguage.addEventListener('change', () => {
+                this.updatePhraseListVisibility();
+            });
         }
+        const aresLanguageFilter = document.getElementById('aresLanguageFilter');
+        if (aresLanguageFilter) {
+            aresLanguageFilter.addEventListener('input', () => this.renderAresLanguageList());
+        }
+        const aresLanguageList = document.getElementById('aresLanguageList');
+        if (aresLanguageList) {
+            aresLanguageList.addEventListener('change', (event) => {
+                const target = event.target;
+                if (!target || target.type !== 'checkbox' || !target.dataset.lang) return;
+                this.toggleAresLanguage(target.dataset.lang, target.checked);
+            });
+        }
+        const aresLanguageChips = document.getElementById('aresLanguageChips');
+        if (aresLanguageChips) {
+            aresLanguageChips.addEventListener('click', (event) => {
+                const button = event.target.closest('[data-remove-lang]');
+                if (!button) return;
+                this.toggleAresLanguage(button.getAttribute('data-remove-lang'), false);
+            });
+        }
+        window.updateAresSemanticEosHint = () => this.updateAresSemanticEosHint();
+        this.ensureAresLanguagePicker();
+    }
+
+    getAresLanguageCatalog() {
+        return Array.isArray(window.ARES_LANGUAGES) ? window.ARES_LANGUAGES : [];
+    }
+
+    getAresLanguageLabel(code) {
+        const match = this.getAresLanguageCatalog().find((lang) => lang.value === code);
+        return match ? match.label : code;
+    }
+
+    readAresSelectedLanguages() {
+        const input = document.getElementById('aresLanguages');
+        if (!input) return ['en-US'];
+        const tags = String(input.value || '')
+            .split(',')
+            .map((tag) => tag.trim())
+            .filter(Boolean);
+        return tags.length ? tags : ['en-US'];
+    }
+
+    writeAresSelectedLanguages(tags) {
+        const input = document.getElementById('aresLanguages');
+        const catalog = new Set(this.getAresLanguageCatalog().map((lang) => lang.value));
+        const unique = [];
+        tags.forEach((tag) => {
+            const value = String(tag || '').trim();
+            if (!value || !catalog.has(value) || unique.includes(value)) return;
+            unique.push(value);
+        });
+        const next = unique.length ? unique : ['en-US'];
+        if (input) {
+            input.value = next.join(',');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        this.renderAresLanguageSelection();
+        this.updateAresSemanticEosHint();
+    }
+
+    toggleAresLanguage(code, selected) {
+        const current = this.readAresSelectedLanguages();
+        const next = selected
+            ? current.concat(code)
+            : current.filter((tag) => tag !== code);
+        this.writeAresSelectedLanguages(next);
+    }
+
+    ensureAresLanguagePicker() {
+        const list = document.getElementById('aresLanguageList');
+        if (!list || list.dataset.ready === '1') {
+            this.renderAresLanguageSelection();
+            return;
+        }
+        list.innerHTML = '';
+        this.getAresLanguageCatalog().forEach((lang) => {
+            const row = document.createElement('label');
+            row.className = 'flex items-center gap-2 px-3 py-2 text-sm text-white cursor-pointer';
+            row.dataset.langRow = lang.value;
+            row.innerHTML = `
+                <input type="checkbox" class="h-4 w-4 rounded border-gray-500 bg-gray-700 text-blue-500" data-lang="${lang.value}" />
+                <span class="truncate">${lang.label}</span>
+            `;
+            list.appendChild(row);
+        });
+        if (!list.dataset.scrollGuard) {
+            list.addEventListener('wheel', (event) => {
+                const atTop = list.scrollTop <= 0 && event.deltaY < 0;
+                const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 1 && event.deltaY > 0;
+                if (!atTop && !atBottom) {
+                    event.stopPropagation();
+                } else {
+                    // Prevent scroll chaining into the transformed drawer / page behind.
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            }, { passive: false });
+            list.dataset.scrollGuard = '1';
+        }
+        list.dataset.ready = '1';
+        this.renderAresLanguageSelection();
+    }
+
+    renderAresLanguageSelection() {
+        const selected = this.readAresSelectedLanguages();
+        const selectedSet = new Set(selected);
+        const chips = document.getElementById('aresLanguageChips');
+        const count = document.getElementById('aresLanguageCount');
+        const list = document.getElementById('aresLanguageList');
+
+        if (chips) {
+            chips.innerHTML = selected.map((code) => `
+                <button
+                    type="button"
+                    class="inline-flex items-center gap-1 rounded-md bg-blue-600/30 border border-blue-400/40 px-2 py-1 text-xs text-blue-100 hover:bg-blue-600/50"
+                    data-remove-lang="${code}"
+                    title="Remove ${code}"
+                >
+                    <span>${code}</span>
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            `).join('');
+        }
+
+        if (list) {
+            list.querySelectorAll('input[data-lang]').forEach((checkbox) => {
+                checkbox.checked = selectedSet.has(checkbox.dataset.lang);
+            });
+        }
+
+        if (count) {
+            count.textContent = `${selected.length} selected · ${selected.join(', ')}`;
+        }
+
+        this.renderAresLanguageList();
+    }
+
+    renderAresLanguageList() {
+        const list = document.getElementById('aresLanguageList');
+        const filter = document.getElementById('aresLanguageFilter');
+        if (!list) return;
+        const query = filter ? filter.value.trim().toLowerCase() : '';
+        const selected = new Set(this.readAresSelectedLanguages());
+        list.querySelectorAll('[data-lang-row]').forEach((row) => {
+            const code = row.dataset.langRow;
+            const label = row.textContent.toLowerCase();
+            const matches = !query || label.includes(query) || code.toLowerCase().includes(query);
+            // Keep selected rows visible even when filtering so people can uncheck them.
+            row.classList.toggle('hidden', !matches && !selected.has(code));
+        });
+    }
+
+    updateAresSemanticEosHint() {
+        const hint = document.getElementById('aresSemanticEosHint');
+        const asrVendor = document.getElementById('asrVendor');
+        if (!hint) return;
+        if (!asrVendor || asrVendor.value !== 'ares' || !window.Utils) {
+            hint.textContent = '';
+            return;
+        }
+        const language = window.Utils.readAsrLanguageValue();
+        const allowed = window.Utils.aresAllowsSemanticEndOfSpeech(language);
+        const eosMode = document.getElementById('turnV24EndOfSpeechMode');
+        const semanticSelected = eosMode && eosMode.value === 'semantic';
+        const deprecated = document.getElementById('deprecatedFeatures');
+        const turnOn = document.getElementById('turnDetectionV24Enabled');
+        const mllm = document.getElementById('enableMllm');
+        const semanticWouldSend = semanticSelected
+            && !(deprecated && deprecated.checked)
+            && turnOn && turnOn.checked
+            && !(mllm && mllm.checked);
+        if (allowed) {
+            hint.textContent = 'Semantic end-of-speech is available for this single language.';
+            hint.classList.remove('text-amber-300');
+            hint.classList.add('text-gray-300');
+            return;
+        }
+        hint.textContent = semanticWouldSend
+            ? 'Semantic end-of-speech only works for a single language of en-US, en-IN, zh-CN, zh-HK, or zh-TW. This selection will be rejected. Set End of Speech to VAD, or choose one of those languages.'
+            : 'Multiple languages, or any language outside en-US, en-IN, zh-CN, zh-HK, and zh-TW, use VAD for end-of-speech. Semantic end-of-speech is rejected for this selection.';
+        hint.classList.toggle('text-amber-300', semanticWouldSend);
+        hint.classList.toggle('text-gray-300', !semanticWouldSend);
     }
 
     // Languages that support phrase lists according to Microsoft docs
@@ -74,6 +260,7 @@ class ASRManager {
 
         const selectedVendor = asrVendor.value;
         console.log('Selected vendor:', selectedVendor);
+        const asrLanguageSingleWrap = document.getElementById('asrLanguageSingleWrap') || asrLanguageContainer;
         
         // Hide all config sections
         if (microsoftAsrConfig) microsoftAsrConfig.classList.add('hidden');
@@ -90,13 +277,14 @@ class ASRManager {
         if (customAsrConfig) customAsrConfig.classList.add('hidden');
         if (aresAsrConfig) aresAsrConfig.classList.add('hidden');
         
-        // Show/hide main language dropdown based on vendor
+        // Show/hide main language dropdown based on vendor.
+        // ARES uses the checkbox picker in ARES Settings instead of the top-row select.
         // xAI, Speechmatics, AssemblyAI, Amazon, Google, Sarvam, and Custom have their own language fields or don't need language selection
-        if (asrLanguageContainer) {
-            if (selectedVendor === 'xai' || selectedVendor === 'speechmatics' || selectedVendor === 'assemblyai' || selectedVendor === 'amazon' || selectedVendor === 'google' || selectedVendor === 'sarvam' || selectedVendor === 'custom') {
-                asrLanguageContainer.classList.add('hidden');
+        if (asrLanguageSingleWrap) {
+            if (selectedVendor === 'ares' || selectedVendor === 'xai' || selectedVendor === 'speechmatics' || selectedVendor === 'assemblyai' || selectedVendor === 'amazon' || selectedVendor === 'google' || selectedVendor === 'sarvam' || selectedVendor === 'custom') {
+                asrLanguageSingleWrap.classList.add('hidden');
             } else {
-                asrLanguageContainer.classList.remove('hidden');
+                asrLanguageSingleWrap.classList.remove('hidden');
             }
         }
         
@@ -127,10 +315,12 @@ class ASRManager {
             customAsrConfig.classList.remove('hidden');
         } else if (selectedVendor === 'ares' && aresAsrConfig) {
             aresAsrConfig.classList.remove('hidden');
+            this.ensureAresLanguagePicker();
+            this.updateAresSemanticEosHint();
         }
         
         // Update language dropdown based on selected vendor (only if it's visible)
-        if (selectedVendor !== 'xai' && selectedVendor !== 'speechmatics' && selectedVendor !== 'assemblyai' && selectedVendor !== 'amazon' && selectedVendor !== 'google' && selectedVendor !== 'sarvam' && selectedVendor !== 'custom') {
+        if (selectedVendor !== 'ares' && selectedVendor !== 'xai' && selectedVendor !== 'speechmatics' && selectedVendor !== 'assemblyai' && selectedVendor !== 'amazon' && selectedVendor !== 'google' && selectedVendor !== 'sarvam' && selectedVendor !== 'custom') {
             this.updateAsrLanguageDropdown(selectedVendor);
         }
         this.applyAsrPresetState();
@@ -174,58 +364,13 @@ class ASRManager {
         if (!langSelect) {
             return;
         }
-        
+
+        langSelect.multiple = false;
+        langSelect.removeAttribute('size');
         langSelect.innerHTML = '';
         console.log('Cleared langSelect innerHTML');
         
-        if (vendor === 'ares') {
-            console.log('Populating ARES languages');
-            // ARES languages
-            const aresLanguages = [
-                { value: 'ar-EG', label: 'Arabic (Egypt) (ar-EG)' },
-                { value: 'ar-JO', label: 'Arabic (Jordan) (ar-JO)' },
-                { value: 'ar-SA', label: 'Arabic (Saudi Arabia) (ar-SA)' },
-                { value: 'ar-AE', label: 'Arabic (UAE) (ar-AE)' },
-                { value: 'bn-IN', label: 'Bengali (India) (bn-IN)' },
-                { value: 'zh-CN', label: 'Chinese (Simplified) (zh-CN)' },
-                { value: 'zh-HK', label: 'Chinese (Hong Kong) (zh-HK)' },
-                { value: 'zh-TW', label: 'Chinese (Traditional) (zh-TW)' },
-                { value: 'nl-NL', label: 'Dutch (Netherlands) (nl-NL)' },
-                { value: 'en-IN', label: 'English (India) (en-IN)' },
-                { value: 'en-US', label: 'English (US) (en-US)' },
-                { value: 'fil-PH', label: 'Filipino (Philippines) (fil-PH)' },
-                { value: 'fr-FR', label: 'French (France) (fr-FR)' },
-                { value: 'de-DE', label: 'German (Germany) (de-DE)' },
-                { value: 'gu-IN', label: 'Gujarati (India) (gu-IN)' },
-                { value: 'he-IL', label: 'Hebrew (Israel) (he-IL)' },
-                { value: 'hi-IN', label: 'Hindi (India) (hi-IN)' },
-                { value: 'id-ID', label: 'Indonesian (Indonesia) (id-ID)' },
-                { value: 'it-IT', label: 'Italian (Italy) (it-IT)' },
-                { value: 'ja-JP', label: 'Japanese (Japan) (ja-JP)' },
-                { value: 'kn-IN', label: 'Kannada (India) (kn-IN)' },
-                { value: 'ko-KR', label: 'Korean (Korea) (ko-KR)' },
-                { value: 'ms-MY', label: 'Malay (Malaysia) (ms-MY)' },
-                { value: 'fa-IR', label: 'Persian (Iran) (fa-IR)' },
-                { value: 'pt-PT', label: 'Portuguese (Portugal) (pt-PT)' },
-                { value: 'ru-RU', label: 'Russian (Russia) (ru-RU)' },
-                { value: 'es-ES', label: 'Spanish (Spain) (es-ES)' },
-                { value: 'ta-IN', label: 'Tamil (India) (ta-IN)' },
-                { value: 'te-IN', label: 'Telugu (India) (te-IN)' },
-                { value: 'th-TH', label: 'Thai (Thailand) (th-TH)' },
-                { value: 'tr-TR', label: 'Turkish (Turkey) (tr-TR)' },
-                { value: 'vi-VN', label: 'Vietnamese (Vietnam) (vi-VN)' }
-            ];
-            
-            aresLanguages.forEach(lang => {
-                const option = document.createElement('option');
-                option.value = lang.value;
-                option.textContent = lang.label;
-                if (lang.value === 'en-US') option.selected = true;
-                langSelect.appendChild(option);
-            });
-            console.log('Added', aresLanguages.length, 'ARES language options');
-            
-        } else if (vendor === 'microsoft') {
+        if (vendor === 'microsoft') {
             console.log('Populating Microsoft languages');
             // Microsoft languages - using the comprehensive list from the documentation
             const microsoftLanguages = [

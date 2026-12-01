@@ -144,4 +144,4 @@ Enable real-time subtitle display:
 - Check [VENDORS.md](./VENDORS.md) for vendor-specific configuration details
 - See [API.md](./API.md) for API integration information
 - Review [ARCHITECTURE.md](./ARCHITECTURE.md) for technical architecture details
-- See platform [release notes](https://docs.agora.io/en/ai/release-notes) for ConvoAI v2.14 / v2.13 / v2.12 / v2.11 / v2.10 / v2.9 changes
+- See platform [release notes](https://docs.agora.io/en/ai/release-notes) for ConvoAI v2.15 / v2.14 / v2.13 / v2.12 / v2.11 / v2.10 / v2.9 changes. The playground header badge shows the current target release.

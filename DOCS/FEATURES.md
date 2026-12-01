@@ -144,6 +144,7 @@ Dropdown vendors:
 - **Agora (ARES)**, **Microsoft**, **Deepgram**, **OpenAI**, **Gemini (v2.12)**, **xAI**, **Smallest AI (v2.13)**, **Speechmatics**
 - **AssemblyAI**, **Amazon Transcribe**, **Google**, **Sarvam**, **Custom**
 - **ARES keywords (v2.11)**: `asr.keywords` list (max 128) to improve recognition of brand names, product names, and jargon. Only sent when vendor is ARES.
+- **ARES multi-language (v2.15)**: comma-separated `asr.language` (e.g. `en-US,hi-IN,es-MX`); semantic EoS only for a single `en-US` / `en-IN` / `zh-CN` / `zh-HK` / `zh-TW`
 - **Gemini ASR (v2.12)**: `vendor: gemini` with `gemini-3.5-transcribe-live`, sample rate, and optional word timestamps
 - **xAI ASR**: `vendor: xai` with required `params.api_key`; optional `base_url`, `sample_rate`, `language`
 - **Smallest AI ASR (v2.13)**: `vendor: smallestai`. Required `params.api_key`. Boolean options are strings `"true"` / `"false"`.

@@ -52,7 +52,7 @@
                 if (type === "button" || type === "submit" || type === "reset" || type === "file") {
                     return;
                 }
-                if (type === "hidden" && id !== "preset") {
+                if (type === "hidden" && id !== "preset" && id !== "aresLanguages") {
                     return;
                 }
                 if (type === "radio") return;
@@ -95,7 +95,7 @@
                         type !== "button" &&
                         type !== "submit" &&
                         type !== "file" &&
-                        (type !== "hidden" || key === "preset")
+                        (type !== "hidden" || key === "preset" || key === "aresLanguages")
                     ) {
                         el.value = val != null ? String(val) : "";
                     }
@@ -134,6 +134,15 @@
         } catch {
             return;
         }
+        // Migrate the short-lived native multi-select storage into aresLanguages.
+        if (parsed && typeof parsed === "object") {
+            const asrLang = parsed.asrLanguage != null ? String(parsed.asrLanguage) : "";
+            if ((!parsed.aresLanguages || !String(parsed.aresLanguages).trim()) && asrLang.includes(",")) {
+                parsed.aresLanguages = asrLang;
+            } else if ((!parsed.aresLanguages || !String(parsed.aresLanguages).trim()) && parsed.asrVendor === "ares" && asrLang) {
+                parsed.aresLanguages = asrLang;
+            }
+        }
         apply(parsed);
     }
 
@@ -159,6 +168,7 @@
         "llmVendor",
         "asrVendor",
         "asrLanguage",
+        "aresLanguages",
         "mllmVendor",
         "asrPreset",
         "llmPreset",
