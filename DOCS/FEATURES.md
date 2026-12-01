@@ -130,7 +130,7 @@
 Dropdown vendors (see [VENDORS.md](./VENDORS.md) for field details):
 
 - **Microsoft**, **ElevenLabs**, **MiniMax**, **Deepgram**, **Murf**, **Cartesia**, **OpenAI**
-- **Hume AI**, **Rime**, **Fish Audio**, **Google**, **Amazon Polly**, **Sarvam**
+- **Rime**, **Fish Audio**, **Google**, **Amazon Polly**, **Sarvam** (Hume AI removed in Preview 20261127)
 - **Gradium (v2.10)**, **Mistral (v2.10)**, **Typecast (v2.11)**, **Smallest AI (v2.13)**, **Generic HTTP / OpenAI protocol (v2.10)**
 - **Gemini TTS (preview)**: `vendor: gemini` — selecting it confirms and routes join/leave/update to `partner.ai.agora.io/preview` with `agora-feature: gemini-live`; switching away restores production
 - **xAI TTS**: `vendor: xai` with `api_key`, required `language`, optional `voice_id` / `sample_rate`
@@ -156,6 +156,7 @@ Dropdown vendors:
   - End of Speech modes: `vad`, `manual`, `semantic`
   - Keyword lists and disabled-strategy options where applicable
   - Configurable VAD timing: interrupt duration, prefix padding, silence duration, threshold
+  - **Preview 20261127**: semantic SoS also accepts `vad_config.interrupt_duration_ms` (120–1200) and `prefix_padding_ms` (0–5000)
 
 - **Interruption object (v2.6)**
   - Pipeline interruption configuration (preferred over legacy interrupt modes when not using Deprecated Features)

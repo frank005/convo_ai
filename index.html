@@ -74,14 +74,15 @@
       </button>
       <a
         id="convoaiReleaseTarget"
-        href="https://docs.agora.io/en/ai/release-notes"
+        href="https://docs.agora.io/en/ai/platform/release-notes"
         target="_blank"
         rel="noopener noreferrer"
         class="has-tooltip relative inline-flex items-center rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-xs font-medium text-cyan-200 hover:bg-cyan-500/20"
-        data-release="2.14"
+        data-release="20261127"
+        data-doc-track="preview"
       >
-        ConvoAI v2.14
-        <div class="tooltip">Latest Conversational AI Engine release notes this playground was updated for. Does not track Agents SDK package versions.</div>
+        Preview 20261127
+        <div class="tooltip">Latest Conversational AI Platform Preview release notes this playground was updated for (dated releases). Opens the Preview release notes.</div>
       </a>
       <span id="baseUrlIndicator" class="text-xs text-gray-400 hidden"></span>
     </div>
@@ -5071,14 +5072,14 @@
     const turnV24SpeechThresholdBlock = document.getElementById('turnV24SpeechThresholdBlock');
     function updateTurnV24SubVisibility() {
       const sosMode = turnV24StartOfSpeechMode ? turnV24StartOfSpeechMode.value : 'vad';
-      if (turnV24SoSVadBlock) turnV24SoSVadBlock.classList.toggle('hidden', sosMode !== 'vad');
+      if (turnV24SoSVadBlock) turnV24SoSVadBlock.classList.toggle('hidden', sosMode !== 'vad' && sosMode !== 'semantic');
       if (turnV24SoSKeywordsBlock) turnV24SoSKeywordsBlock.classList.toggle('hidden', sosMode !== 'keywords');
       if (turnV24SoSDisabledBlock) turnV24SoSDisabledBlock.classList.toggle('hidden', sosMode !== 'disabled');
       const eosMode = turnV24EndOfSpeechMode ? turnV24EndOfSpeechMode.value : 'vad';
       if (turnV24EoSVadBlock) turnV24EoSVadBlock.classList.toggle('hidden', eosMode !== 'vad');
       if (turnV24EoSemanticBlock) turnV24EoSemanticBlock.classList.toggle('hidden', eosMode !== 'semantic');
-      const usesVad = sosMode === 'vad' || eosMode === 'vad';
-      if (turnV24SpeechThresholdBlock) turnV24SpeechThresholdBlock.classList.toggle('hidden', !usesVad);
+      const usesSpeechThreshold = sosMode === 'vad' || sosMode === 'semantic' || eosMode === 'vad';
+      if (turnV24SpeechThresholdBlock) turnV24SpeechThresholdBlock.classList.toggle('hidden', !usesSpeechThreshold);
       if (typeof window.updateAresSemanticEosHint === 'function') {
         window.updateAresSemanticEosHint();
       }
@@ -5268,7 +5269,7 @@
   <script src="src/js/AccessToken2.js"></script>
   <script src="src/js/RtcTokenBuilder2.js"></script>
   <script src="src/js/RtmTokenBuilder2.js"></script>
-  <script src="src/js/utils.js?v=1.11"></script>
+  <script src="src/js/utils.js?v=1.12"></script>
   <script src="src/js/api.js?v=1.9"></script>
   <script src="src/js/audio.js?v=1.2"></script>
   <script src="src/js/camera-preview.js?v=1.0"></script>
@@ -6486,7 +6487,7 @@ The user speaks to you directly — treat each input as part of a live, spoken d
             <option value="murf">Murf</option>
             <option value="cartesia">Cartesia</option>
             <option value="openai">OpenAI</option>
-            <option value="humeai">Hume AI</option>
+            <option value="humeai" disabled>Hume AI (removed Preview 20261127)</option>
             <option value="rime">Rime</option>
             <option value="fishaudio">Fish Audio</option>
             <option value="google">Google</option>
@@ -8727,7 +8728,7 @@ The user speaks to you directly — treat each input as part of a live, spoken d
             <div id="turnV24SpeechThresholdBlock" class="has-tooltip relative">
               <label class="text-sm">Speech Threshold</label>
               <input type="number" id="turnV24SpeechThreshold" class="w-full p-2 rounded bg-gray-600 turn-v24-field" placeholder="0.5" min="0" max="1" step="0.1">
-              <div class="tooltip">VAD sensitivity (config.speech_threshold). Applies when SoS or EoS uses VAD mode — not used for manual, semantic, keywords, or disabled.</div>
+              <div class="tooltip">Speech detection threshold (config.speech_threshold). Applies for VAD and semantic start-of-speech, and for VAD end-of-speech. Preview 20261127.</div>
             </div>
             <h4 class="text-sm font-semibold mt-2">Start of Speech (SoS)</h4>
             <div class="has-tooltip relative">
@@ -8739,23 +8740,23 @@ The user speaks to you directly — treat each input as part of a live, spoken d
                 <option value="manual">Manual (RTM SoS)</option>
                 <option value="disabled">Disabled</option>
               </select>
-              <div class="tooltip">When user begins speaking. Manual sends user.manual_sos over RTM (v2.9). Requires RTM + data_channel: rtm.</div>
+              <div class="tooltip">When user begins speaking. Manual sends user.manual_sos over RTM (v2.9). Requires RTM + data_channel: rtm. Semantic timing fields are available as of Preview 20261127.</div>
             </div>
             <div id="turnV24SoSVadBlock" class="space-y-2">
               <div class="has-tooltip relative">
                 <label class="text-sm">Interrupt Duration (ms)</label>
-                <input type="number" id="turnV24SoSVadInterruptMs" class="w-full p-2 rounded bg-gray-600 turn-v24-field" placeholder="160" min="0">
-                <div class="tooltip">vad_config: time before interruption triggers.</div>
+                <input type="number" id="turnV24SoSVadInterruptMs" class="w-full p-2 rounded bg-gray-600 turn-v24-field" placeholder="160" min="120" max="1200">
+                <div class="tooltip">vad_config.interrupt_duration_ms: ignore speech shorter than this (120–1200, default 160). Applies to VAD and semantic SoS (Preview 20261127).</div>
               </div>
               <div class="has-tooltip relative">
                 <label class="text-sm">Speaking Interrupt Duration (ms)</label>
                 <input type="number" id="turnV24SoSVadSpeakingInterruptMs" class="w-full p-2 rounded bg-gray-600 turn-v24-field" placeholder="160" min="0">
-                <div class="tooltip">vad_config: speaking interrupt duration.</div>
+                <div class="tooltip">vad_config.speaking_interrupt_duration_ms: how long the user must speak to interrupt while the agent is speaking. Applies to VAD and semantic SoS.</div>
               </div>
               <div class="has-tooltip relative">
                 <label class="text-sm">Prefix Padding (ms)</label>
-                <input type="number" id="turnV24SoSPrefixPaddingMs" class="w-full p-2 rounded bg-gray-600 turn-v24-field" placeholder="800" min="0">
-                <div class="tooltip">vad_config: forward padding for speech capture.</div>
+                <input type="number" id="turnV24SoSPrefixPaddingMs" class="w-full p-2 rounded bg-gray-600 turn-v24-field" placeholder="800" min="0" max="5000">
+                <div class="tooltip">vad_config.prefix_padding_ms: audio kept before detected start of speech (0–5000, default 800). Applies to VAD and semantic SoS (Preview 20261127).</div>
               </div>
             </div>
             <div id="turnV24SoSKeywordsBlock" class="space-y-2 hidden">

@@ -256,22 +256,13 @@ Supports language-grouped voice picker and v2.9 managed presets (`minimax_speech
 
 ### Hume AI TTS
 
-High-quality voice synthesis with customizable speed and silence control.
+**Removed in Preview 20261127.** Hume AI retired its legacy TTS API; the playground no longer offers it as a selectable vendor.
 
-**Vendor Name:** `humeai`
+**Vendor Name:** `humeai` (legacy only)
 
-**Required Fields:**
+Previously required API key and voice ID, with optional `provider`, `speed`, and `trailing_silence`.
 
-- API Key
-- Voice ID
-
-**Optional Parameters:**
-
-- `provider`: Provider name (default: "HUME_AI")
-- `speed`: Speaking rate (configurable)
-- `trailing_silence`: Trailing silence duration (configurable)
-
-**Features:**
+**Features (legacy):**
 
 - High-quality voice synthesis
 - Customizable speed and silence control

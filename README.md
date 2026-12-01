@@ -2,7 +2,7 @@
 
 A web dashboard for managing and interacting with Agora's Conversational AI Agents. This application provides a user-friendly interface for creating, updating, and monitoring AI agents that can engage in real-time conversations with support for both traditional LLM and Multimodal Large Language Model (MLLM) configurations.
 
-Targets **Agora Conversational AI Engine v2.14** features (managed Fish Audio / Cartesia TTS, ConvoAI token service, interrupted-turn playback metrics, plus v2.13 Smallest AI ASR/TTS, OpenAI GPT-Live, MLLM custom tools, generated filler-word context, and earlier presets through v2.11). See the [platform release notes](https://docs.agora.io/en/ai/release-notes). The UI header badge shows this target as **ConvoAI v2.14** (Engine release notes only; not Agents SDK package versions).
+Targets **Conversational AI Platform Preview 20261127** (dated Preview releases), including semantic start-of-speech timing (`interrupt_duration_ms` / `prefix_padding_ms`), ARES multi-language STT, and removal of Hume AI TTS. Earlier Engine notes through v2.14 remain useful for Join-API history. See the [Preview platform release notes](https://docs.agora.io/en/ai/platform/release-notes). The UI header badge shows **Preview 20261127**.
 
 ## Project Structure
 
@@ -84,7 +84,7 @@ For detailed setup instructions, see [SETUP.md](DOCS/SETUP.md).
 - **Dual AI Model Support**: Traditional LLM and Multimodal LLM (MLLM) configurations
   - **LLM Mode**: OpenAI, Anthropic, Gemini, Vertex AI, Amazon Bedrock, and custom LLM providers
   - **MLLM Mode**: OpenAI Realtime, OpenAI GPT-Live, Azure OpenAI Realtime, xAI Grok, Gemini Live, Google Vertex AI, and custom WebSocket endpoints
-- **Comprehensive TTS Support**: Microsoft, ElevenLabs, MiniMax, Deepgram, Murf, Cartesia, OpenAI, Hume AI, Rime, Fish Audio, Google, Amazon Polly, Sarvam, Gradium, Mistral, Typecast, Gemini (preview host), xAI, Smallest AI, and Generic HTTP (OpenAI protocol)
+- **Comprehensive TTS Support**: Microsoft, ElevenLabs, MiniMax, Deepgram, Murf, Cartesia, OpenAI, Rime, Fish Audio, Google, Amazon Polly, Sarvam, Gradium, Mistral, Typecast, Gemini (preview host), xAI, Smallest AI, and Generic HTTP (OpenAI protocol). Hume AI was removed in Preview 20261127.
 - **Advanced ASR Integration**: Agora (ARES, including keywords and multi-language `asr.language` strings), Microsoft, Deepgram, OpenAI, Gemini, xAI, Smallest AI, Speechmatics, AssemblyAI, Amazon Transcribe, Google, Sarvam, and Custom ASR
 - **AI Avatar Support**: Akool, LiveAvatar, Generic, LemonSlice, Anam, and deprecated HeyGen
   - LemonSlice is a first-class UI option that still sends `vendor: generic` with LemonSlice defaults
@@ -99,7 +99,7 @@ For detailed setup instructions, see [SETUP.md](DOCS/SETUP.md).
 - **Real-time Audio & Visual**: Waveform visualization, camera preview, device selection with persistence
 - **Live Subtitles & Chat**: RTM and data-stream subtitle modes, chat history, copy/clear
 - **Advanced Configuration**:
-  - Turn Detection v2.4 SoS/EoS modes (vad, semantic, keywords, manual, disabled) and v2.6 interruption object
+  - Turn Detection v2.4 SoS/EoS modes (vad, semantic, keywords, manual, disabled), semantic SoS timing (Preview 20261127), and v2.6 interruption object
   - SAL (Speaker Adaptation Library), silence management, farewell graceful timeout
   - Geofence, RTC encryption, custom TTS/Avatar/LLM parameters
 - **Local Token Generation**: Built-in Agora RTC + RTM token generator (60-minute TTL, PUBLISHER role)
@@ -157,4 +157,4 @@ For issues and questions:
 
 ---
 
-**Agora Conversational AI Engine v2.14** — a comprehensive web dashboard for managing and interacting with Agora's Conversational AI Agents. Features include dual LLM/MLLM modes, custom tools for LLM and MLLM, generated filler words with conversation context, Smallest AI ASR and TTS, GPT-Live MLLM, Azure OpenAI Realtime, ARES multi-language STT, managed Cartesia / Fish Audio TTS, ConvoAI token service, AI avatars (including Anam Cara 4), manual SoS/EoS turn control, managed credential presets, SIP/phone management, live subtitles, device management, and local RTC+RTM(+ConvoAI) token generation.
+**Conversational AI Platform Preview 20261127** — a comprehensive web dashboard for managing and interacting with Agora's Conversational AI Agents. Features include dual LLM/MLLM modes, custom tools for LLM and MLLM, generated filler words with conversation context, Smallest AI ASR and TTS, GPT-Live MLLM, Azure OpenAI Realtime, ARES multi-language STT, semantic SoS timing, managed Cartesia / Fish Audio TTS, ConvoAI token service, AI avatars (including Anam Cara 4), manual SoS/EoS turn control, managed credential presets, SIP/phone management, live subtitles, device management, and local RTC+RTM(+ConvoAI) token generation.

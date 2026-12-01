@@ -563,6 +563,9 @@ window.Utils = class Utils {
             if (shouldValidateTts && !presetHasTts) {
                 // Validate TTS configuration based on vendor
                 const ttsVendor = data.vendor;
+                if (ttsVendor === 'humeai') {
+                    throw new Error('Hume AI TTS was removed in Preview 20261127. Choose another TTS vendor.');
+                }
                 if (ttsVendor === 'microsoft') {
                     if (!data.ttsKey) {
                         throw new Error('Microsoft TTS Key is required');
@@ -1846,12 +1849,13 @@ window.Utils = class Utils {
             const config = {};
             const sosMode = formData.turnV24StartOfSpeechMode || 'vad';
             const eosMode = formData.turnV24EndOfSpeechMode || 'vad';
-            const usesVad = sosMode === 'vad' || eosMode === 'vad';
-            if (usesVad && formData.turnV24SpeechThreshold != null && formData.turnV24SpeechThreshold !== '') {
+            const usesSpeechThreshold = sosMode === 'vad' || sosMode === 'semantic' || eosMode === 'vad';
+            if (usesSpeechThreshold && formData.turnV24SpeechThreshold != null && formData.turnV24SpeechThreshold !== '') {
                 config.speech_threshold = parseFloat(formData.turnV24SpeechThreshold);
             }
             // Start of Speech (vad_config / semantic / keywords_config / disabled_config)
-            if (sosMode === 'vad') {
+            // Preview 20261127: semantic SoS also accepts vad_config interrupt/prefix timings.
+            if (sosMode === 'vad' || sosMode === 'semantic') {
                 const vadConfig = {};
                 if (formData.turnV24SoSVadInterruptMs != null && formData.turnV24SoSVadInterruptMs !== '') {
                     vadConfig.interrupt_duration_ms = parseInt(formData.turnV24SoSVadInterruptMs, 10);
@@ -1862,9 +1866,9 @@ window.Utils = class Utils {
                 if (formData.turnV24SoSPrefixPaddingMs != null && formData.turnV24SoSPrefixPaddingMs !== '') {
                     vadConfig.prefix_padding_ms = parseInt(formData.turnV24SoSPrefixPaddingMs, 10);
                 }
-                config.start_of_speech = Object.keys(vadConfig).length > 0 ? { mode: 'vad', vad_config: vadConfig } : { mode: 'vad' };
-            } else if (sosMode === 'semantic') {
-                config.start_of_speech = { mode: 'semantic' };
+                config.start_of_speech = Object.keys(vadConfig).length > 0
+                    ? { mode: sosMode, vad_config: vadConfig }
+                    : { mode: sosMode };
             } else if (sosMode === 'keywords') {
                 const keywordsConfig = {};
                 if (formData.turnV24SoSKeywordsInterruptMs != null && formData.turnV24SoSKeywordsInterruptMs !== '') {
