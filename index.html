@@ -4422,8 +4422,8 @@
     // Patch buildAgentConfig to merge experimental params
     if (window.Utils) {
       const origBuildAgentConfig = window.Utils.buildAgentConfig;
-      window.Utils.buildAgentConfig = function(formData, customParams) {
-      const config = origBuildAgentConfig.call(this, formData, customParams);
+      window.Utils.buildAgentConfig = function(formData, customParams, mllmCustomParams) {
+      const config = origBuildAgentConfig.call(this, formData, customParams, mllmCustomParams);
       const exp = getExperimentalParams();
       // Base URL
       if (exp.baseUrl) {
