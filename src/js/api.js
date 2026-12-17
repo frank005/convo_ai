@@ -203,7 +203,7 @@ window.AgoraAPI = class AgoraAPI {
 
     async updateAgent(customerId, customerSecret, agentId, updatePayload) {
         const headers = this.getAuthHeaders(customerId, customerSecret);
-        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${agentId}/update`;
+        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${encodeURIComponent(agentId)}/update`;
 
         const operation = 'Failed to update agent';
         try {
@@ -220,7 +220,7 @@ window.AgoraAPI = class AgoraAPI {
 
     async stopAgent(customerId, customerSecret, agentId) {
         const headers = this.getAuthHeaders(customerId, customerSecret);
-        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${agentId}/leave`;
+        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${encodeURIComponent(agentId)}/leave`;
 
         const operation = 'Failed to stop agent';
         try {
@@ -236,7 +236,7 @@ window.AgoraAPI = class AgoraAPI {
 
     async queryAgent(customerId, customerSecret, agentId) {
         const headers = this.getAuthHeaders(customerId, customerSecret);
-        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${agentId}`;
+        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${encodeURIComponent(agentId)}`;
 
         const operation = 'Failed to query agent';
         try {
@@ -278,7 +278,7 @@ window.AgoraAPI = class AgoraAPI {
 
     async getAgentHistory(customerId, customerSecret, agentId) {
         const headers = this.getAuthHeaders(customerId, customerSecret);
-        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${agentId}/history`;
+        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${encodeURIComponent(agentId)}/history`;
 
         const operation = 'Failed to get agent history';
         try {
@@ -302,7 +302,7 @@ window.AgoraAPI = class AgoraAPI {
             queryParams.append('page_size', Math.min(50, Math.max(1, params.page_size)));
         }
         const qs = queryParams.toString();
-        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${agentId}/turns${qs ? `?${qs}` : ''}`;
+        const url = `${this._agentRestBaseUrl()}/projects/${this.appId}/agents/${encodeURIComponent(agentId)}/turns${qs ? `?${qs}` : ''}`;
 
         const operation = 'Failed to query conversation turns';
         try {
@@ -512,7 +512,7 @@ window.AgoraAPI = class AgoraAPI {
 
     async getOutboundCallStatus(customerId, customerSecret, agentId) {
         const headers = this.getAuthHeaders(customerId, customerSecret, { liveModels: false });
-        const url = `${this.baseUrl}/projects/${this.appId}/calls/${agentId}`;
+        const url = `${this.baseUrl}/projects/${this.appId}/calls/${encodeURIComponent(agentId)}`;
 
         const operation = 'Failed to get outbound call status';
         try {
@@ -528,7 +528,7 @@ window.AgoraAPI = class AgoraAPI {
 
     async hangUpOutboundCall(customerId, customerSecret, agentId) {
         const headers = this.getAuthHeaders(customerId, customerSecret, { liveModels: false });
-        const url = `${this.baseUrl}/projects/${this.appId}/calls/${agentId}/hangup`;
+        const url = `${this.baseUrl}/projects/${this.appId}/calls/${encodeURIComponent(agentId)}/hangup`;
 
         const operation = 'Failed to hang up outbound call';
         try {
@@ -652,4 +652,4 @@ window.AgoraAPI = class AgoraAPI {
             throw this._wrapRequestError(operation, error);
         }
     }
-} 
+}

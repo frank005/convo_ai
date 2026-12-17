@@ -4427,7 +4427,10 @@
       const exp = getExperimentalParams();
       // Base URL
       if (exp.baseUrl) {
-        localStorage.setItem('agoraBaseUrl', exp.baseUrl);
+        // Keep the live client in sync with the persisted experimental endpoint.
+        // The API instance is created before the form is submitted, so updating
+        // localStorage alone would leave the current request pointed at the old URL.
+        window.ui?.agoraAPI?.updateBaseUrl(exp.baseUrl);
       }
       // RTC/audio/turn/aivad/transcript
       if (!config.properties.parameters) config.properties.parameters = {};

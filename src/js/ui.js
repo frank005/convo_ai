@@ -30,10 +30,16 @@ window.UI = class UI {
         this.subtitleManager = subtitleManager;
 
         if (window.FormSettingsPersistence) {
+            window.FormSettingsPersistence.ensureAccessibleLabels();
             window.FormSettingsPersistence.applyFromStorage();
         }
 
         this.setupEventListeners();
+        this.restoreDynamicFieldsFromSavedState();
+        if (window.FormSettingsPersistence) {
+            window.FormSettingsPersistence.ensureAccessibleLabels();
+            window.FormSettingsPersistence.applyFromStorage();
+        }
         this.setupMessageUIState();
         this.checkCredentials();
         this.populateMicrosoftLangList();
@@ -61,6 +67,25 @@ window.UI = class UI {
 
         // Initialize camera preview manager
         this.initializeCameraPreviewManager();
+    }
+
+    restoreDynamicFieldsFromSavedState() {
+        const saved = window.FormSettingsPersistence?.getSavedState?.();
+        if (!saved) return;
+        const countFields = (prefix, suffix) => Object.keys(saved)
+            .filter((key) => key.startsWith(prefix) && key.endsWith(suffix))
+            .reduce((max, key) => {
+                const match = key.match(new RegExp(`^${prefix}(\\d+)`));
+                return match ? Math.max(max, Number(match[1]) + 1) : max;
+            }, 0);
+
+        for (let i = 0; i < countFields("param-", "-value"); i++) this.addParamField();
+        for (let i = 0; i < countFields("mllm-param-", "-value"); i++) this.addMllmParamField();
+        for (let i = 0; i < countFields("asr-param-", "-value"); i++) this.addAsrParamField();
+        for (let i = 0; i < countFields("tts-param-", "-value"); i++) this.addTtsParamField();
+        for (let i = 0; i < countFields("avatar-param-", "-value"); i++) this.addAvatarParamField();
+        for (let i = 0; i < countFields("mcp-server-", "-name"); i++) this.addMcpServerField("llm");
+        for (let i = 0; i < countFields("mllm-mcp-server-", "-name"); i++) this.addMcpServerField("mllm");
     }
 
     /** Non-event side effects after saved settings (tokens, avatar layout). Called from syncDependentUI(). */
@@ -3528,9 +3553,12 @@ window.UI = class UI {
             const micSelect = document.getElementById('micSelect');
             if (micSelect) {
                 if (microphones.length > 0) {
-                    micSelect.innerHTML = microphones.map(device => 
-                        `<option value="${device.deviceId}">${device.label || `Microphone ${device.deviceId.slice(0, 8)}`}</option>`
-                    ).join('');
+                    micSelect.replaceChildren(...microphones.map((device) => {
+                        const option = document.createElement('option');
+                        option.value = device.deviceId;
+                        option.textContent = device.label || `Microphone ${device.deviceId.slice(0, 8)}`;
+                        return option;
+                    }));
                     
                     // Set current selection
                     const currentMicId = localStorage.getItem('selectedMicrophoneId');
@@ -3551,9 +3579,12 @@ window.UI = class UI {
             const cameraSelect = document.getElementById('cameraSelect');
             if (cameraSelect) {
                 if (cameras.length > 0) {
-                    cameraSelect.innerHTML = cameras.map(device => 
-                        `<option value="${device.deviceId}">${device.label || `Camera ${device.deviceId.slice(0, 8)}`}</option>`
-                    ).join('');
+                    cameraSelect.replaceChildren(...cameras.map((device) => {
+                        const option = document.createElement('option');
+                        option.value = device.deviceId;
+                        option.textContent = device.label || `Camera ${device.deviceId.slice(0, 8)}`;
+                        return option;
+                    }));
                     
                     // Set current selection
                     const currentCameraId = localStorage.getItem('selectedCameraId');
@@ -3724,4 +3755,4 @@ window.UI = class UI {
             }
         }
     }
-} 
+}

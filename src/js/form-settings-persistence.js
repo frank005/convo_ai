@@ -144,6 +144,7 @@
             }
         }
         apply(parsed);
+        window.__convoAiSavedFormState = parsed;
     }
 
     /** IDs whose `change` handlers show/hide panels or lock modalities (must run after listeners exist). */
@@ -299,11 +300,25 @@
         document.addEventListener("change", scheduleSave, true);
     }
 
+    // Give controls a usable accessible name when the markup only supplied a
+    // placeholder or an ID. Explicit labels and ARIA names remain authoritative.
+    function ensureAccessibleLabels() {
+        document.querySelectorAll("input, select, textarea").forEach((el) => {
+            if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby")) return;
+            if (el.closest("label")) return;
+            const placeholder = el.getAttribute("placeholder");
+            const label = placeholder || el.id;
+            if (label) el.setAttribute("aria-label", label);
+        });
+    }
+
     window.FormSettingsPersistence = {
         STORAGE_KEY,
         applyFromStorage,
         syncDependentUI,
         attachSaveListeners,
+        ensureAccessibleLabels,
+        getSavedState: () => window.__convoAiSavedFormState || null,
         save,
         collect,
         apply,
